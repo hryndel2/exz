@@ -1,0 +1,68 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вектор — мониторинг</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#163047;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#102e41;color:white;padding:19px max(5%,(100vw - 1100px)/2);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:inherit}main{max-width:1150px;margin:26px auto;padding:0 24px}h1{font-size:30px;margin:0}p{max-width:880px;color:#4b6173}
+.wrap{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+form,section{background:white;border:1px solid #d6e1e9;border-radius:12px;padding:22px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}input,button{display:block;font:inherit;color:inherit;background:white;border:1px solid #afbfca;border-radius:6px;padding:9px}
+input{width:100%;margin-top:5px;font-size:16px;font-weight:400}
+button{color:#106856;background:#e6f4f0;border-color:#96bcb3;font-weight:600;cursor:pointer}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 16px}.datum{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:10px;border-top:1px solid #d6e1e9;padding:16px 0}
+strong{font-size:21px}b{color:#126454}.bad{color:#a12729}.pending{color:#80520a}small{display:block;font-size:14px;color:#566b7a}
+#status{background:#edf4f6;padding:14px;border-radius:8px;font-weight:600}
+@media(max-width:770px){.wrap{grid-template-columns:1fr}main{padding:0 13px}.datum{grid-template-columns:1fr 1fr}.datum div{grid-column:span 2}}
+</style></head>
+<body><header><strong>Вектор　 /　 Мониторинг</strong><a href="../START.html#3-1">К заданию 3.01</a></header>
+<main><h1>Показатели приложения</h1>
+<p>Учебная панель с порогами из правил Prometheus. Измените статистику за последние пять минут. Предполагается, что каждое текущее значение держится указанное число минут в рабочее время.</p>
+<div class="buttons"><button id="normal">Штатный режим</button><button id="incident">Ошибки сервиса</button><button id="load">Перегрузка</button><button id="idle">Нет запросов</button></div>
+<div class="wrap"><form id="editor">
+<label>Отклик p95, мс<input id="lat" type="number" min="0" required step="any"></label>
+<label>Запросы за 5 минут<input id="total" type="number" min="0" required></label>
+<label>Ответы 5xx за 5 минут<input id="errors" type="number" min="0" required></label>
+<label>Загрузка CPU, %<input id="cpu" type="number" min="0" max="100" step="any" required></label>
+<label>Занятая память, %<input id="ram" type="number" min="0" max="100" step="any" required></label>
+<label>Длительность состояния, мин<input id="mins" type="number" min="0" step="any" required></label>
+</form>
+<section><h2>Проверка порогов</h2><div id="rows"></div><div id="status" role="status"></div>
+<p>Число запросов в секунду равно общему количеству за пять минут, делённому на 300. Доля ошибок равна числу ответов 5xx, делённому на все запросы. Процентиль, CPU и память вводятся как результаты измерения.</p>
+<small>Сценарии используют учебные данные. Для подключения к серверу в папке project/config лежат <a href="../project/config/prometheus.yml">настройки сбора</a> и <a href="../project/config/vector.rules.yml">правила мониторинга</a>.</small>
+</section></div></main>
+<script>
+const $=s=>document.getElementById(s);
+const inputs=["lat","total","errors","cpu","ram","mins"].map($);
+const cases={normal:[530,6000,12,48,57,15],incident:[760,6000,90,54,67,5],load:[1510,9600,224,91,93,12],idle:[0,0,0,15,33,12]};
+const display=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2});
+function evaluate([p,n,e,c,r,m]){
+ if(e>n)throw Error("Число ошибок не может превышать число запросов.");
+ return [
+ ["Отклик p95",n?display(p)+" мс":"Нет данных",n?p>800:null,5,"выше 800 мс"],
+ ["Пропускная способность",display(n/300)+" зап./с",n/300<5,10,"ниже 5 зап./с"],
+ ["Доля ошибок 5xx",n?display(e/n*100)+" %":"Нет данных",n?e/n>=.01:null,5,"от 1%"],
+ ["Загрузка CPU",display(c)+" %",c>85,10,"выше 85%"],
+ ["Загрузка RAM",display(r)+" %",r>90,10,"выше 90%"]
+ ].map(([label,value,bad,wait,limit])=>[label,value,bad===null?"Нет выборки":bad?m>=wait?"Тревога":"Ожидание":"Норма",limit+" за "+wait+" мин"])
+}
+function draw(){
+ $("rows").replaceChildren();
+ try{
+ if(!inputs.every(x=>x.validity.valid&&Number.isFinite(x.valueAsNumber)))throw Error("Проверьте значения полей. Допустимый диапазон загрузки от 0 до 100%.");
+ let values=evaluate(inputs.map(x=>x.valueAsNumber));
+ for(let [label,val,state,threshold] of values){
+ let row=document.createElement("div"),title=document.createElement("div"),a=document.createElement("small"),v=document.createElement("strong"),s=document.createElement("b");
+ row.className="datum";title.textContent=label;a.textContent=threshold;title.append(a);v.textContent=val;s.textContent=state;
+ s.className=state==="Тревога"?"bad":state==="Ожидание"?"pending":"";
+ row.append(title,v,s);$("rows").append(row)
+ }
+ let active=values.filter(x=>x[2]==="Тревога").length,waiting=values.filter(x=>x[2]==="Ожидание").length;
+ $("status").textContent="Активных сигналов — "+active+". Ожидают подтверждения по времени — "+waiting+"."
+ }catch(e){$("status").textContent=e.message}
+}
+function setCase(k){inputs.forEach((v,i)=>v.value=cases[k][i]);draw()}
+for(let k in cases)$(k).onclick=()=>setCase(k);
+$("editor").oninput=draw;$("editor").onsubmit=e=>e.preventDefault();setCase("incident")
+</script></body></html>

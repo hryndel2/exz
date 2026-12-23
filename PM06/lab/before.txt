@@ -1,0 +1,30 @@
+УЧЕБНЫЕ ФРАГМЕНТЫ ДО ИСПРАВЛЕНИЯ
+Данные в файле предназначены для разбора. Исправленные функции находятся в vector.py.
+
+3.17. Нет двоеточия, индекс len(values) уже вне списка, нулевой знаменатель.
+def mean_minutes(values)
+    total = 0
+    for i in range(len(values) + 1):
+        total += values[i]
+    return total / len(values)
+
+3.18. Закрытие пропускается при ошибке чтения, разбора JSON или вычисления.
+def read_minutes(path):
+    f = open(path, encoding="utf-8")
+    ans = mean_minutes(json.load(f))
+    f.close()
+    return ans
+
+3.19. Условие в WHERE исключает отделы без открытых заявок.
+SELECT d.id, d.title, COUNT(*) AS open_count
+FROM departments d LEFT JOIN tickets t ON t.dept=d.id
+WHERE t.state='open' GROUP BY d.id, d.title ORDER BY d.id;
+
+3.20. Граница входа не проверяет ни тип номера, ни права на чтение.
+def find_ticket(con, actor, number):
+    return con.execute("SELECT id,title,state FROM tickets WHERE id=?", (number,)).fetchone()
+
+3.21. При целочисленном делении процента до умножения скидка ниже 100% теряется.
+def discount_total(price, qty, percent):
+    subtotal = price * qty
+    return subtotal - subtotal * (percent // 100)

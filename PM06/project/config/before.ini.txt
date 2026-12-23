@@ -1,0 +1,15 @@
+# Искусственный образец для 3.27. Все значения учебные.
+[database]
+host = 127.0.0.1
+port = 5433
+database = vector
+user = postgres
+password = DEMO_ONLY
+sslmode = disable
+connect_timeout = 0
+
+[web]
+debug = true
+allow_origins = *
+log_request_body = true
+workers = -1

@@ -1,0 +1,14 @@
+# Учебные адреса внутри VLAN 50. Сборщики должны быть развёрнуты отдельно.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files:
+  - vector.rules.yml
+scrape_configs:
+  - job_name: vector
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["10.6.50.10:9101"]
+  - job_name: node
+    static_configs:
+      - targets: ["10.6.50.10:9100"]

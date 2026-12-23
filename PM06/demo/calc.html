@@ -1,0 +1,82 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расчёты ПМ.06</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#152f46;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#112e43;color:#fff;padding:19px max(5%,(100vw - 1180px)/2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:inherit}main{max-width:1220px;margin:32px auto;padding:0 20px;display:grid;grid-template-columns:235px auto;gap:30px}
+h1{font-size:29px;letter-spacing:-.6px;margin:0 0 7px}h2{font-size:18px;margin:0 0 16px}
+nav a{display:block;text-decoration:none;padding:12px 10px;border-radius:8px;font-size:15px}
+nav .active{background:#d7eee9;color:#086653;font-weight:bold}
+h3{margin:0;color:#51667a;text-transform:uppercase;letter-spacing:1px;font-size:13px;padding:8px 10px}
+p{margin:8px 0 23px;color:#496479}form,article{background:white;border:1px solid #d5e0e7;border-radius:12px;padding:23px}
+.cols{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+label{display:block;color:#334e61;font-size:15px;font-weight:600;margin:0 0 14px}
+input{display:block;width:100%;margin-top:5px;border:1px solid #aebeca;border-radius:7px;padding:10px;font:17px "Segoe UI",Arial;color:#173b70}
+button{font:inherit;color:#086653;background:#e6f4f0;border:1px solid #9dc8bc;border-radius:8px;cursor:pointer;padding:9px 14px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #d79222;outline-offset:2px}
+#out div{border-top:1px solid #dbe5ed;padding:11px 0;overflow-wrap:anywhere}
+#out strong{font-size:23px;display:block;color:#126856}
+#out span{display:block;font-size:14px;color:#456076}
+#err{color:#99311c}small{display:block;color:#496479;line-height:1.55;margin-top:12px}
+footer{margin-top:23px;font-size:14px;color:#465c71}
+@media(max-width:870px){main{grid-template-columns:1fr;margin:18px auto;gap:18px}nav a{display:inline-block}nav h3{display:none}}
+@media(max-width:570px){.cols{grid-template-columns:1fr}form,article{padding:16px}nav a{font-size:14px;padding:7px}h1{font-size:24px}}
+</style></head>
+<body><header><strong>ПМ.06　 /　 Практические расчёты</strong><a id="back" href="../START.html">Вернуться к решению</a></header>
+<main><nav id="menu"><h3>Задания блока 2</h3></nav><section><h1 id="h"></h1><p id="subtitle"></p>
+<div class="cols"><form id="form"><h2>Исходные данные</h2><div id="fields"></div><button type="button" id="reset">Вернуть пример</button><small>Дроби можно вводить с запятой или точкой. Значения списка разделяйте пробелами.</small></form>
+<article><h2>Результат</h2><div aria-live="polite" id="out"></div><div role="alert" id="err"></div><small id="hint"></small></article></div>
+<footer>Результат пересчитывается при вводе. Для арифметики используются неокруглённые промежуточные значения. Вложения и формулы см. в соответствующем решении.</footer>
+</section></main>
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+const fmt=(x,n=5)=>x.toLocaleString("ru-RU",{maximumFractionDigits:n});
+const pc=x=>fmt(100*x,6)+" %";
+const avg=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const check=(ok,msg)=>{if(!ok)throw new Error(msg)};
+const tasks={
+21:["Видеоархив","Непрерывная запись, десятичные Мбит/с и ТБ.",[["Число камер",12,"i"],["Поток одной камеры, Мбит/с",4],["Глубина архива, сутки",30],["Запас, %",20,"z"]],([n,b,d,r])=>{
+ let v=n*b*d*86400/8e6;return [["Суммарный поток",fmt(n*b)+" Мбит/с"],["За сутки",fmt(n*b*86400/8e3)+" ГБ"],["Без запаса",fmt(v)+" ТБ"],["С запасом",fmt(v*(1+r/100),7)+" ТБ"],["Вверх до сотых ТБ",fmt(Math.ceil(v*(100+r)-1e-10)/100)+" ТБ"]]},"Требуется полезный объём после учёта RAID и файловой системы. V = N × b × 86 400 × D / 8 000 000."],
+22:["Безотказность","Полные времена до первого отказа. Для расчёта λ предполагается постоянная интенсивность.",[["Времена отказов, ч","80 120 180 260 360","list"],["Момент наблюдения, ч",100,"z"]],([v,t])=>{
+ let m=avg(v),r=v.filter(x=>x>t).length;return [["Работают дольше t",r+" из "+v.length],["Эмпирическая R(t)",pc(r/v.length)],["Средняя наработка",fmt(m)+" ч"],["Интенсивность λ",fmt(1/m,9)+" ч⁻¹"],["Модельная exp(−λt)",pc(Math.exp(-t/m))]]},"Эмпирическая доля и оценка по модели могут различаться."],
+23:["Резервирование","Вероятности заданы в долях от 0 до 1. Элементы независимы, каждой ветви достаточно для работы.",[["Вероятности элементов","0,98 0,97 0,99","probs"]],([v])=>{
+ let a=v.reduce((r,x)=>r*x,1),b=1-v.reduce((r,x)=>r*(1-x),1);return [["Последовательно",pc(a)],["Параллельно",pc(b)],["Выигрыш",fmt(100*(b-a),6)+" п. п."]]},"Последовательно перемножаем вероятности работы. Параллельно вычитаем из единицы произведение вероятностей отказа."],
+24:["Долговечность","Полная выборка. Для каждого комплекса укажите наработку и календарный срок в том же порядке.",[["Ресурсы, ч","8000 9000 10000 11000 12000","list"],["Сроки службы, лет","4 5 5 6 7","list"],["Гамма, %",80,"gamma"]],([a,b,g])=>{
+ check(a.length===b.length,"В двух списках должно быть одинаковое число объектов.");let k=Math.ceil(a.length*g/100);
+ return [["Средний ресурс",fmt(avg(a))+" ч"],["Нужно объектов",k+" из "+a.length],["Ресурс при γ = "+fmt(g)+" %",fmt([...a].sort((a,b)=>b-a)[k-1])+" ч"],["Средний срок службы",fmt(avg(b))+" лет"]]},"Из ряда по убыванию берётся элемент с номером ⌈N × γ / 100⌉. Это дискретная оценка по правилу «достигли не менее γ%»."],
+25:["Кг и Кти","Учитывайте только непересекающиеся интервалы.",[["Работа, ч",700,"z"],["Восстановление, ч",10,"z"],["Плановое ТО, ч",10,"z"]],([a,b,c])=>{
+ check(a+b>0,"Нужен ненулевой интервал работы и восстановления.");return [["Общее время",fmt(a+b+c)+" ч"],["Готовность",pc(a/(a+b))],["Техническое использование",pc(a/(a+b+c))],["Разница",fmt(100*(a/(a+b)-a/(a+b+c)))+" п. п."]]},"Для готовности исключаем плановое ТО. Для технического использования включаем все три периода."],
+26:["Влияние MTTR","Среднее время работы между отказами одинаково в обоих вариантах.",[["MTBF, ч",720],["MTTR до, ч",4,"z"],["MTTR после, ч",1,"z"],["Горизонт, ч",8760]],([w,a,b,t])=>{
+ let x=w/(w+a),y=w/(w+b);return [["Готовность до",pc(x)],["Готовность после",pc(y)],["Изменение",fmt(100*(y-x))+" п. п."],["Простой до / после",fmt(t*(1-x),2)+" / "+fmt(t*(1-y),2)+" ч"],["Сокращение простоя",fmt(t*(y-x),2)+" ч"]]},"Кг = MTBF / (MTBF + MTTR). Отрицательное сокращение означает рост потерь."],
+27:["Достоверность","Вероятности вводятся в долях. Обработка оценивается при условии правильной передачи.",[["Вероятность передачи","0,998","p"],["Вероятность обработки","0,997","p"],["Число записей",10000,"i"]],([p,q,n])=>[["Безошибочная операция",pc(p*q)],["Доля искажённых",pc(1-p*q)],["Ожидаемое число ошибок",fmt(n*(1-p*q))],["Приблизительно записей",fmt(Math.round(n*(1-p*q)))]],"P = P₁ × P₂. Ожидаемая доля ошибок равна 1 − P."],
+30:["Окупаемость","Простая модель без дисконтирования. Экономия времени оценивается по стоимости часа.",[["Заявок в месяц",2000,"i"],["Время до, мин",12],["Время после, мин",8],["Час труда, ₽",450,"z"],["Вложения, ₽",360000],["Новые расходы, ₽/мес.",15000,"z"]],([n,a,b,c,k,r])=>{
+ let h=n*(a-b)/60,m=h*c-r;return [["Высвобождено за месяц",fmt(h,2)+" ч"],["Снижение трудоёмкости",pc(1-b/a)],["Выработка до / после",fmt(60/a,2)+" / "+fmt(60/b,2)+" заявок/ч"],["Валовой эффект в месяц",fmt(h*c,2)+" ₽"],["Чистый эффект в месяц",fmt(m,2)+" ₽"],["Окупаемость",m>0?fmt(k/m,2)+" мес.":"Не окупается"],["Эффект первого года",fmt(12*m-k,2)+" ₽"],["ROI за год",pc((12*m-k)/k)]]},"Срок окупаемости = вложения / чистый эффект в месяц. ROI относится к первому году с учётом разовых вложений."]
+};
+function number(s){s=s.trim().replace(",",".");check(/^(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(s),"Нужно неотрицательное число.");let x=Number(s);check(Number.isFinite(x)&&x<=1e12,"Слишком большое число.");return x}
+function parse(s,t){
+ check(s.trim().length,"Заполните все поля.");
+ if(t==="list"||t==="probs")return s.trim().split(/\s+/).map(v=>parse(v,t==="probs"?"p":"num"));
+ const x=number(s);
+ if(t==="p")check(x<=1,"Вероятности должны быть от 0 до 1.");
+ else if(t!=="z")check(x>0,"Значение должно быть больше нуля.");
+ if(t==="gamma")check(x<=100,"Гамма не может превышать 100%.");
+ if(t==="i")check(Number.isInteger(x),"Нужно целое число.");
+ return x
+}
+let key;
+function update(){
+ const t=tasks[key];$("out").replaceChildren();$("err").textContent="";
+ try{const values=t[2].map((x,i)=>parse($("v"+i).value,x[2]));for(const [label,result] of t[3](values)){
+ let d=document.createElement("div"),s=document.createElement("span"),b=document.createElement("strong");
+ s.textContent=label;b.textContent=result;d.append(s,b);$("out").append(d)
+ }}catch(e){$("err").textContent=e.message}
+}
+function select(){
+ key=Object.hasOwn(tasks,location.hash.slice(1))?location.hash.slice(1):"21";
+ const t=tasks[key];$("h").textContent="2."+key+"　"+t[0];$("subtitle").textContent=t[1];$("hint").textContent=t[4];$("back").href="../START.html#2-"+key;
+ for(let a of $("menu").querySelectorAll("a"))a.className=a.hash==="#"+key?"active":"";
+ $("fields").replaceChildren();t[2].forEach(([name,val,type],i)=>{let l=document.createElement("label"),inp=document.createElement("input");inp.id="v"+i;inp.value=String(val);inp.maxLength=800;if(!["list","probs"].includes(type))inp.inputMode="decimal";l.textContent=name;l.append(inp);$("fields").append(l)});update()
+}
+for(let k in tasks){let a=document.createElement("a");a.href="#"+k;a.textContent=k+"  "+tasks[k][0];$("menu").append(a)}
+$("reset").onclick=select;$("form").oninput=update;$("form").onsubmit=e=>e.preventDefault();window.onhashchange=select;select()
+</script></body></html>

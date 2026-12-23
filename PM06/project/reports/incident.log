@@ -1,0 +1,8 @@
+# Синтетический фрагмент для задания 3.07. Часовой пояс UTC+03:00.
+09:59:50 INFO  release=1.4.0 config_rev=41 DB=10.6.60.10:5432 health=ok
+10:00:00 INFO  release=1.4.0 config_rev=42 DB=10.6.60.10:5433
+10:00:02 ERROR request=R-204 connect 10.6.60.10:5433 connection refused
+10:00:02 ERROR request=R-204 GET /tickets HTTP 503 elapsed=21ms
+10:01:00 INFO  db_inventory listen=10.6.60.10:5432 health=ok
+10:01:30 INFO  release=1.4.0 config_rev=41 restored
+10:01:34 INFO  request=R-205 GET /tickets HTTP 200 DB=10.6.60.10:5432

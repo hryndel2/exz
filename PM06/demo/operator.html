@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вектор · Служба поддержки</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#172e44;--accent:#106654;--rule:#d8e2e8;--sub:#51667a}
+body{margin:0;color:var(--ink);background:#f3f6f9;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit;padding:10px 13px;border:1px solid #afc0ca;background:white;border-radius:8px;max-width:100%}
+button,select{cursor:pointer}button{font-weight:600}button:hover{background:#edf5fa}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ef9812;outline-offset:3px}
+a{color:inherit}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.7px}h2{font-size:22px;line-height:1.28;overflow-wrap:anywhere}h3{font-size:16px}
+small,.minor{font-size:14px;color:var(--sub)}
+header,.line,.end,.tools,.sides,nav,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#102e41;color:white;padding:14px 3.2%;justify-content:space-between}
+header select{font-size:15px;background:#1f4257;border-color:#587181;color:white;padding:7px}
+header select option{background:#17364b}
+.brand{font-size:21px;font-weight:750;display:flex;align-items:center;gap:10px}
+.brand svg{height:31px;width:31px}
+header a{color:#d4ede8;font-size:14px}
+.shell{max-width:1520px;margin:auto;padding:32px 3.2%;display:grid;grid-template-columns:192px 1fr;gap:30px}
+nav{align-items:stretch;flex-direction:column;gap:6px;margin:12px 0 32px}
+nav button{background:transparent;text-align:left;border:none;display:flex;align-items:center;gap:10px;padding:12px}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+nav .chosen{color:var(--accent);background:#d9eee9}
+aside>small,.cap{font-weight:700;letter-spacing:1.1px;font-size:12px;text-transform:uppercase;color:#50657a}
+aside .minor{margin:6px 0 15px}
+.primary{border:1px solid var(--accent);color:white;background:var(--accent)}
+.primary:hover{background:#0b5144}
+.sides{justify-content:space-between}
+.tools{margin:18px 0}
+.tools input{flex:1;min-width:190px}
+.queues{display:grid;grid-template-columns:minmax(245px,44fr) minmax(295px,56fr);gap:20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:13px;overflow:hidden}
+.pad{padding:24px}.row{display:block;width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid var(--rule);padding:17px 18px;font-weight:400;overflow-wrap:anywhere}
+.row:last-child{border-bottom:0}.row strong{display:block;margin:6px 0}
+.row.current{box-shadow:inset 4px 0 #147e69;background:#edf8f5}
+.kicker{font-size:13px;color:var(--sub);font-weight:600}
+.pill{display:inline-block;font-size:13px;font-weight:650;background:#e6eeff;color:#2853a0;border-radius:6px;padding:3px 9px}
+.s1{background:#fff0d6;color:#82520b}.s2{background:#dcefe6;color:#0c6652}
+.high{color:#a12729}.tags{margin:14px 0 20px;gap:10px}
+#desc,#events,#notice,#book,#users{overflow-wrap:anywhere;white-space:pre-wrap}
+hr{border:0;border-top:1px solid var(--rule);margin:21px 0}
+.history{padding:7px 0;color:var(--sub);font-size:14px}
+label:not(header label){display:grid;gap:6px;font-size:14px;font-weight:600;margin:12px 0}
+label input,textarea,label select{display:block;width:100%;font-size:16px;font-weight:400}
+textarea{resize:vertical;min-height:84px}
+.end{justify-content:flex-end;margin-top:16px}
+#notice:not(:empty){border-radius:8px;background:#dcf4ea;padding:11px 15px;margin-bottom:12px;color:#0b594a}
+.warn,.red{color:#a0371a;font-size:15px;font-weight:600}.warn:not(:empty){background:#fff2df;padding:10px 14px;border-radius:8px;margin:12px 0}
+dialog{border:none;border-radius:16px;padding:25px;color:var(--ink);width:min(94vw,500px);box-shadow:0 12px 60px #102e4144}
+dialog::backdrop{background:#0e273b99}
+#confirm p,#failure p{margin:16px 0}
+#demo h2,#accounts h2{margin-bottom:14px}
+#book p,#users p{padding:12px 0;border-bottom:1px solid var(--rule)}
+#detail h2{margin:9px 0}
+@media(max-width:1020px){.shell{grid-template-columns:1fr;gap:14px;padding-top:12px}nav{flex-direction:row;margin:0}aside>small,aside>p,aside>div{display:none}aside{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}#reset{font-size:13px}}
+@media(max-width:700px){.queues{grid-template-columns:1fr}.shell{padding:13px}.pad{padding:17px}#list{max-height:300px;overflow:auto}h1{font-size:23px}nav button{font-size:14px;padding:9px}.brand{font-size:18px}header{font-size:14px}.tools select{width:100%}}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#67dfc4"/><path d="M7 9l8 15 10-17M12 9l4 7" fill="none" stroke="#103446" stroke-width="3"/></svg>Вектор</div>
+<a href="../START.html#2-1">К заданиям</a>
+<div class="line"><label for="role">Учебная роль</label><select id="role"><option>Оператор</option><option>Наблюдатель</option><option>Администратор</option></select></div></header>
+<div class="shell"><aside><small>Служба поддержки</small><nav aria-label="Основное меню">
+<button id="goQueue"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 14h7"/></svg>Заявки</button>
+<button id="goDemo"><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4"/></svg>Оповещения</button>
+<button id="goUsers" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 20a8 7 0 0 1 16 0"/></svg>Пользователи</button></nav>
+<small>Учебная версия</small><p class="minor">Данные остаются в текущей вкладке до перезагрузки. Роль можно менять.</p><button id="reset">Сбросить пример</button></aside>
+<main><div role="status" id="notice"></div>
+<section id="queue"><div class="sides"><h1>Очередь заявок</h1><button class="primary" id="add">＋ Новая заявка</button></div>
+<div class="tools"><input type="search" id="q" aria-label="Поиск заявок" placeholder="Поиск по номеру, теме, кабинету"><select id="filter" aria-label="Статус"><option>Все статусы</option><option>Новая</option><option>В работе</option><option>Закрыта</option></select></div>
+<div class="queues"><div><div class="sides" style="margin-bottom:10px"><span id="count" class="cap"></span><small>По номеру ↓</small></div><div class="panel" id="list"></div></div>
+<div id="detail" class="panel pad"><div class="sides"><span class="cap" id="num"></span><span id="state"></span></div><h2 id="subject"></h2>
+<div class="tags"><span class="kicker" id="prio"></span><small id="room"></small></div>
+<p id="desc"></p><hr><h3>История</h3><div id="events"></div>
+<form id="resolution"><label for="solution">Решение<textarea maxlength="500" id="solution" placeholder="Что сделано и как проверен результат"></textarea></label>
+<div id="problem" role="alert" class="warn"></div><div class="end"><button type="submit" class="primary">Закрыть заявку</button></div></form>
+<div class="end" id="actions"><button id="take" class="primary">Взять в работу</button></div></div></div>
+</section>
+<section class="panel pad" id="demo" hidden><h2>Оповещения</h2><p>Выберите событие, чтобы проверить, как его увидит оператор.</p>
+<div class="tools"><button id="crit" class="red">Критическая ошибка</button><button id="warn">Предупреждение</button><button id="info">Информация</button></div><div id="warning" class="warn" role="alert"></div><hr><h3>Журнал событий</h3><div id="book"></div></section>
+<section id="accounts" hidden class="panel pad"><h2>Пользователи</h2><p>Добавление локальной учебной записи. Список доступен администратору.</p>
+<form id="person"><label>Логин<input required id="login" maxlength="32" placeholder="ivanova" autocomplete="off"></label>
+<label>Роль<select id="newRole"><option>Оператор</option><option>Наблюдатель</option><option>Администратор</option></select></label>
+<div class="warn" role="alert" id="loginErr"></div><button class="primary">Добавить пользователя</button></form>
+<hr><h3>Учётные записи</h3><div id="users"></div></section>
+</main></div>
+<dialog id="newTask" aria-labelledby="createTitle"><form id="create"><h2 id="createTitle">Новая заявка</h2>
+<label>Тема<input required id="title" maxlength="100" placeholder="Краткое описание проблемы" autofocus></label><label>Кабинет<input required id="area" maxlength="28" placeholder="204"></label>
+<label>Приоритет<select id="priority"><option>Средний</option><option>Высокий</option><option>Критический</option><option>Низкий</option></select></label>
+<label>Описание<textarea id="body" required maxlength="600" placeholder="Что произошло и в какой момент"></textarea></label>
+<div role="alert" class="warn" id="newErr"></div><div class="end"><button type="button" id="cancel">Отмена</button><button class="primary">Сохранить</button></div></form></dialog>
+<dialog id="failure" aria-labelledby="errTitle"><h2 class="red" id="errTitle">Сохранение прервано</h2><p>Учебное событие E-503. Сервис недоступен. Черновик сохранён в этой вкладке. Проверьте очередь перед повторной отправкой.</p><form method="dialog"><button class="primary">Понятно</button></form></dialog>
+<dialog id="confirm" aria-labelledby="confTitle"><h2 id="confTitle">Вернуть исходные данные?</h2><p>Заявки, пользователи и изменения этой сессии будут сброшены.</p><div class="end"><button id="stay">Отмена</button><button class="primary" id="reload">Сбросить</button></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const set=(id,s)=>$(id).textContent=s;
+const on=(id,fn)=>$(id).onclick=fn;
+function el(tag,txt,cls=""){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
+const labels=["Новая","В работе","Закрыта"];
+const users=new Map([["teacher","Администратор"],["guest","Наблюдатель"]]);
+let data=[
+[105,"Не работает проектор","208","Высокий",1,"На экране нет сигнала от ноутбука. Занятие начинается через 20 минут."],
+[104,"Настроить печать","Библиотека","Средний",0,"Добавить сетевой принтер на новом рабочем месте."],
+[103,"Нет звука в ВКС","Конференц-зал","Высокий",0,"Собеседники не слышат микрофон."],
+[102,"Обновить программу","312","Низкий",1,"Установить согласованное обновление."],
+[101,"Доступ к расписанию","110","Средний",2,"Не удавалось открыть страницу расписания."]
+].map(([id,title,room,priority,state,desc])=>({id,title,room,priority,state,desc,draft:"",history:["Зарегистрирована","Оператор взял заявку в работу","Закрыта. Доступ подтверждён"].slice(0,state+1)}));
+let active=105, events=["Открыта учебная смена."], section="queue";
+const canWrite=()=>$("role").value!=="Наблюдатель",isAdmin=()=>$("role").value==="Администратор";
+const current=()=>data.find(t=>t.id===active);
+function log(s,show=true){events.unshift(s);if(show)set("notice",s);journal()}
+function journal(){$("book").replaceChildren(...events.map(s=>el("p",s)))}
+function people(){$("users").replaceChildren(...Array.from(users,([login,r])=>el("p",login+" — "+r)))}
+function view(id){
+ if(id==="accounts"&&!isAdmin())id="queue";section=id;
+ for(const [k,b] of [["queue","goQueue"],["demo","goDemo"],["accounts","goUsers"]]){
+ $(k).hidden=k!==id;$(b).className=k===id?"chosen":""}
+ $("goUsers").hidden=!isAdmin();set("notice","");set("warning","");
+ if(id==="queue")render();if(id==="demo")journal();if(id==="accounts")people()
+}
+function render(){
+ let query=$("q").value.trim().toLowerCase().replace(/^№/,"");
+ let shown=data.filter(t=>(!$("filter").selectedIndex||$("filter").selectedIndex-1===t.state)&&[t.title,t.id,t.room].join(" ").toLowerCase().includes(query));
+ if(!shown.some(t=>t.id===active))active=shown.length?shown[0].id:null;
+ set("count","Показано "+shown.length+" из "+data.length);
+ $("add").hidden=!canWrite();$("list").replaceChildren();
+ for(const t of shown){
+ let b=el("button","","row"+(t.id===active?" current":""));b.setAttribute("aria-pressed",String(t.id===active));
+ let line=el("div","","sides");line.append(el("span","№ "+t.id,"kicker"),el("span",labels[t.state],"pill s"+t.state));
+ b.append(line,el("strong",t.title),el("small",t.room+"  ·  "+t.priority+" приоритет"));
+ b.onclick=()=>{active=t.id;render();$("list").querySelector(".current").focus()};
+ $("list").append(b)
+ }
+ $("detail").hidden=!shown.length;
+ if(!shown.length){$("list").append(el("p","Ничего не найдено. Измените поиск или фильтр.","pad"));return}
+ const t=current();set("num","Заявка № "+active);set("subject",t.title);set("room","Место • "+t.room);set("desc",t.desc);
+ set("prio",t.priority+" приоритет");$("prio").className="kicker"+(["Высокий","Критический"].includes(t.priority)?" high":"");
+ set("state",labels[t.state]);$("state").className="pill s"+t.state;
+ $("events").replaceChildren(...t.history.map(s=>el("p",s,"history")));
+ $("actions").hidden=!canWrite()||t.state!==0;
+ $("resolution").hidden=!canWrite()||t.state!==1;$("solution").value=t.draft;set("problem","")
+}
+function showAll(){$("q").value="";$("filter").selectedIndex=0;render()}
+on("goQueue",()=>view("queue"));on("goDemo",()=>view("demo"));on("goUsers",()=>view("accounts"));
+$("q").oninput=render;$("filter").onchange=render;$("role").onchange=()=>{view(section);set("notice","Роль — "+$("role").value)};
+on("add",()=>{if(canWrite()){$("newTask").showModal();$("title").focus()}});
+on("cancel",()=>$("newTask").close());
+$("create").onsubmit=e=>{
+ e.preventDefault();if(!canWrite())return;
+ for(let id of ["title","area","body"]){if(!$(id).value.trim()){set("newErr","Заполните поле без пустых пробелов.");$(id).focus();return}}
+ active=data[0].id+1;data.unshift({id:active,title:$("title").value.trim(),room:$("area").value.trim(),priority:$("priority").value,state:0,desc:$("body").value.trim(),draft:"",history:["Зарегистрирована"]});
+ $("newTask").close();$("create").reset();set("newErr","");showAll();log("Заявка № "+active+" создана.")
+};
+on("take",()=>{let t=current();if(!canWrite()||!t||t.state!==0)return;t.state=1;t.history.push("Заявка взята в работу");showAll();log("Заявка № "+t.id+" в работе.");$("solution").focus()});
+$("solution").oninput=()=>{if(current())current().draft=$("solution").value;set("problem","")};
+$("resolution").onsubmit=e=>{
+ e.preventDefault();let t=current();if(!t||!canWrite()||t.state!==1)return;
+ let s=$("solution").value.trim();if(!s){set("problem","Опишите решение до закрытия заявки.");$("solution").focus();return}
+ t.state=2;t.history.push("Закрыта. "+s);t.draft="";showAll();log("Заявка № "+t.id+" закрыта.")
+};
+on("crit",()=>{set("notice","");set("warning","");log("E-503. Учебная ошибка записи.",false);$("failure").showModal()});
+on("warn",()=>{set("notice","");set("warning","До истечения срока ответа осталось 10 минут.");log("Предупреждение о сроке ответа.",false)});
+on("info",()=>{set("warning","");log("Информация. Очередь обновлена.")});
+$("person").onsubmit=e=>{
+ e.preventDefault();if(!isAdmin())return;let login=$("login").value.trim().toLowerCase();
+ if(!/^[a-z][a-z0-9._-]{2,31}$/.test(login)||users.has(login)){set("loginErr","Нужен уникальный логин от 3 до 32 знаков. Начните с латинской буквы.");return}
+ users.set(login,$("newRole").value);people();log("Учётная запись "+login+" добавлена.");$("person").reset();set("loginErr","")
+};
+on("reset",()=>$("confirm").showModal());on("stay",()=>$("confirm").close());on("reload",()=>location.reload());
+view("queue")
+</script></body></html>

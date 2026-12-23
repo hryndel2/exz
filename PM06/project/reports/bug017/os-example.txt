@@ -1,0 +1,6 @@
+Учебный образец записи системного журнала Linux. Это иллюстрация для задания 3.06.
+При локальном воспроизведении системный журнал journalctl не содержал записей.
+Пример ожидаемого события для отдельного процесса, запущенного как служба
+2026-12-22T19:56:56Z training-host systemd[1] vector-report.service: Main process exited, code=exited, status=1/FAILURE
+2026-12-22T19:56:56Z training-host systemd[1] vector-report.service: Failed with result 'exit-code'.
+Фактические коды дочерних процессов учебного модуля содержатся в process.log.

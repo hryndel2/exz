@@ -1,0 +1,15 @@
+> debug_discount.py(1)<module>()
+-> """3.21. Учебный дефект. Запуск из lab — python -m pdb debug_discount.py"""
+(Pdb) Breakpoint 1 at debug_discount.py:7
+(Pdb) > debug_discount.py(7)old_total()
+-> result = subtotal - subtotal * (percent // 100)
+(Pdb) (10000, 3, 10, 30000)
+(Pdb) > debug_discount.py(8)old_total()
+-> return result
+(Pdb) 30000
+(Pdb) До 30000
+После 27000
+The program finished and will be restarted
+> debug_discount.py(1)<module>()
+-> """3.21. Учебный дефект. Запуск из lab — python -m pdb debug_discount.py"""
+(Pdb) 

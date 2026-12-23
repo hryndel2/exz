@@ -1,0 +1,44 @@
+# Блок 3.01. Классическая гистограмма в секундах. Счётчик запросов имеет метку code.
+groups:
+  - name: vector
+    rules:
+      - record: vector:rps
+        expr: sum(rate(http_requests_total{job="vector"}[5m]))
+      - record: vector:p95_seconds
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="vector"}[5m])))
+      - record: vector:errors_pct
+        expr: 100 * (sum(rate(http_requests_total{job="vector",code=~"5.."}[5m])) or vector(0)) / (vector:rps > 0)
+      - record: vector:cpu_pct
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))
+      - record: vector:ram_pct
+        expr: 100 * (1 - node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"})
+      - alert: SlowResponse
+        expr: vector:p95_seconds > 0.8
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "p95 превышает 800 мс"}
+      - alert: HighErrorRate
+        expr: vector:errors_pct >= 1
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "Не менее 1% ответов 5xx"}
+      - alert: LowThroughput
+        expr: vector:rps < 5
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Поток ниже 5 запросов в секунду. Проверить график нагрузки"}
+      - alert: HighCpu
+        expr: vector:cpu_pct > 85
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Высокая загрузка процессора"}
+      - alert: HighRam
+        expr: vector:ram_pct > 90
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Недостаточно доступной памяти"}
+      - alert: MissingEndpoint
+        expr: up{job=~"vector|node"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Источник метрик не отвечает"}
